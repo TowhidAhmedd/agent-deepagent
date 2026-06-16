@@ -1,0 +1,88 @@
+version: "3.9"
+
+# ============================================================
+# AgentForge AI — Docker Compose
+# Usage: docker-compose up --build
+# Services: backend, frontend, neo4j
+# ============================================================
+
+services:
+
+  # ----- Neo4j Graph Database -----
+  neo4j:
+    image: neo4j:5
+    container_name: agentforge-neo4j
+    ports:
+      - "7474:7474"   # Browser UI
+      - "7687:7687"   # Bolt protocol
+    environment:
+      - NEO4J_AUTH=neo4j/${NEO4J_PASSWORD:-agentforge_password}
+      - NEO4J_PLUGINS=["apoc"]
+      - NEO4J_dbms_security_procedures_unrestricted=apoc.*
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+    healthcheck:
+      test: ["CMD", "cypher-shell", "-u", "neo4j", "-p", "${NEO4J_PASSWORD:-agentforge_password}", "RETURN 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    restart: unless-stopped
+    networks:
+      - agentforge-net
+
+  # ----- Backend (FastAPI) -----
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: agentforge-backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      # Override Neo4j URI to use the Docker service name
+      - NEO4J_URI=bolt://neo4j:7687
+    volumes:
+      - ./documents:/app/documents
+      - ./data:/app/data           # persist api_keys.json
+    depends_on:
+      neo4j:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    restart: unless-stopped
+    networks:
+      - agentforge-net
+
+  # ----- Frontend (Streamlit) -----
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.frontend
+    container_name: agentforge-frontend
+    ports:
+      - "8501:8501"
+    environment:
+      - API_BASE=http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - agentforge-net
+
+networks:
+  agentforge-net:
+    driver: bridge
+
+volumes:
+  neo4j_data:
+  neo4j_logs:
+  documents:

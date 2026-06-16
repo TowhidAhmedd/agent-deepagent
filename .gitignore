@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# Virtual environments
+venv/
+.venv/
+env/
+.env/
+
+# Environment / secrets
+.env
+!.env.example
+
+# Testing
+.pytest_cache/
+htmlcov/
+.coverage
+coverage.xml
+*.coveragerc
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Uploads and generated files (keep directory, ignore contents)
+documents/reports/
+documents/*.pdf
+documents/*.txt
+documents/*.docx
+documents/*.md
+!documents/.gitkeep
+
+# Logs
+*.log
+logs/
+
+# Docker
+*.override.yml
+
+# API key store (contains sensitive key hashes)
+data/
+data/api_keys.json

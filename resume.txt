@@ -1,0 +1,13 @@
+
+
+AgentForge AI — Autonomous Deep Agent Platform | Personal Project | 2026
+
+Python FastAPI LangGraph LangChain Neo4j Pinecone Groq Streamlit Docker
+
+Architected an 8-node LangGraph agent graph with conditional routing, retry loops, and human-in-the-loop checkpoints that autonomously plans, researches, retrieves, executes, and self-verifies answers to complex multi-step goals
+Built a hybrid RAG pipeline combining Pinecone semantic vector search with Neo4j graph traversal — extracting named entities and relationships from documents via LLM, storing them as graph nodes/edges, then fusing both retrieval paths at query time for relationship-aware answers
+Designed a shareable API key system with SHA-256 hashed key store, per-key usage tracking, and instant revocation — allowing safe credential sharing without exposing underlying LLM or vector database keys
+Implemented a Verifier Agent that scores answers on accuracy, completeness, relevance, and clarity (0–10 each), detects hallucinations by comparing claims against grounding context, and triggers automated retry loops when quality thresholds are not met
+Supported three LLM providers (Groq, OpenAI, Gemini) via a single factory interface switchable by environment variable, with HuggingFace and OpenAI embedding backends
+Shipped production infrastructure: multi-stage Dockerfile, Docker Compose orchestrating FastAPI + Streamlit + Neo4j, LangSmith observability, rate limiting, prompt injection detection, and 93 passing tests across unit, async, integration, and RAG evaluation suites
+
